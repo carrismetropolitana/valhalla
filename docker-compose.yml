@@ -1,0 +1,66 @@
+services:
+  valhalla:
+    container_name: valhalla
+    image: ghcr.io/valhalla/valhalla-scripted:latest
+    restart: unless-stopped
+    volumes:
+      - ./custom_files:/custom_files
+    environment:
+      - tileset_name=valhalla_tiles
+      - force_rebuild=False
+      - build_elevation=False
+      - build_admins=False
+      - build_time_zones=False
+      - build_transit=False
+      - build_tar=True
+      - server_threads=4
+      - serve_tiles=True
+      - use_tiles_ignore_pbf=False
+      - update_existing_config=True
+  
+
+  nginx:
+    container_name: valhalla-nginx
+    image: nginx:alpine-slim
+    deploy:
+      restart_policy:
+        condition: on-failure
+        delay: 30s
+      resources:
+        limits:
+          memory: 1gb
+    logging:
+      options:
+        max-size: '1m'
+        max-file: '1'
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./letsencrypt:/etc/letsencrypt:ro
+      - certbotdata:/var/www/certbot:ro
+    ports:
+      - 80:80
+      - 443:443
+    command: '/bin/sh -c ''while :; do sleep 6h & wait $${!}; nginx -s reload; done & nginx -g "daemon off;"'''
+
+  certbot:
+    container_name: valhalla-certbot
+    image: certbot/certbot
+    deploy:
+      restart_policy:
+        condition: on-failure
+        delay: 30s
+      resources:
+        limits:
+          memory: 100mb
+    logging:
+      options:
+        max-size: '1m'
+        max-file: '1'
+    volumes:
+      - ./letsencrypt:/etc/letsencrypt
+      - certbotdata:/var/www/certbot
+    entrypoint: "/bin/sh -c 'trap exit TERM; while :; do certbot renew; sleep 12h & wait $${!}; done;'"
+
+
+volumes:
+  certbotdata:
