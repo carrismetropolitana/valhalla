@@ -1,5 +1,8 @@
-# Valhalla
+# Valhalla - DEPRECATED
 
+THIS REPOSITORY IS DEPRECATED. WE HAVE A NEW VERSION IN GO_INFRA (https://github.com/tmlmobilidade/go-infra/tree/main/servers/valhalla) REPOSITORY USING TERRAFORM.
+
+--------------------------------
 Valhalla is a routing engine for OpenStreetMap data. It is used to calculate routes and directions for vehicles, pedestrians, and cyclists. 
 
 This project is a Dockerized Valhalla setup with a daily update script for the Portugal OSM extract in order to keep the tiles up to date.
